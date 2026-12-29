@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" data-time="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ayushman Bhatnagar | Full Stack Developer</title>
+  <meta name="description" content="Portfolio of Ayushman Bhatnagar, full stack and AI developer. Explore a living voxel village, then dig down through the projects.">
+  <meta name="theme-color" content="#6fa8f5">
+  <meta property="og:title" content="Ayushman Bhatnagar | Full Stack Developer">
+  <meta property="og:description" content="%%tagline%%">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/monocraft.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+  <a class="skip" href="#about">Skip to content</a>
+
+  <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <div class="gate-in">
+      <h2 id="gate-title">Building terrain</h2>
+      <div class="loadbar"><i></i></div>
+      <p id="gate-msg">Placing cows…</p>
+      <div class="gate-btns" hidden>
+        <button class="btn wide" id="enter-sound">Enter with sound</button>
+        <button class="btn wide" id="enter-quiet">Enter quietly</button>
+      </div>
+    </div>
+  </div>
+  <noscript><style>#gate{display:none}</style></noscript>
+
+  <header id="hero">
+    <canvas id="world" aria-label="A blocky village with animals. Click blocks to mine them, click animals to pet them."></canvas>
+    <div class="hero-ui">
+      <div class="logo-wrap">
+        <h1 class="sr">%%name%%</h1>
+        <canvas id="logo" aria-hidden="true"></canvas>
+        <p id="splash" aria-hidden="true"></p>
+      </div>
+      <p class="tagline"><span id="role" data-roles="%%roles%%">%%role0%%</span></p>
+      <div class="menu">
+        <a class="btn wide" href="#projects">View projects</a>
+        <div class="menu-row"><a class="btn" href="%%resume%%" target="_blank">Résumé</a><a class="btn" href="#contact">Say hi</a></div>
+      </div>
+    </div>
+    <p class="hint" id="hint">Click blocks to mine. Click animals to pet them. Wait for sunset.</p>
+  </header>
+
+  <nav id="index" aria-label="Sections"></nav>
+
+  <main id="ground">
+    <canvas id="strata" aria-hidden="true"></canvas>
+    <div id="shade" aria-hidden="true"></div>
+    <div id="torches" aria-hidden="true"></div>
+
+    <section id="about" data-name="About" class="col">
+      <div class="panel about">
+        <button class="portrait" id="portrait" aria-label="Portrait of Ayushman. Click to pixelate"><canvas width="320" height="320"></canvas><img src="/img/ayushman.jpg" alt="Ayushman Bhatnagar, smiling in a cream corduroy jacket in front of pine trees" width="640" height="640"></button>
+        <div class="about-body">
+          <h2 data-scramble>%%name%%</h2>
+          <p class="lede">%%tagline%%</p>
+          <!--%bio%-->
+          <p class="status"><i class="dot"></i>Open to full-time roles and freelance <span class="muted">· it’s <time id="clock">--:--</time> where I am</span></p>
+          <div class="row"><!--%socials%--></div>
+        </div>
+      </div>
+      <div class="panel jukebox" id="jukebox">
+        <button class="disc" id="disc" aria-label="Play or pause music"><canvas width="32" height="32"></canvas></button>
+        <div class="juke-text"><span class="muted">Jukebox</span><b id="track">Moss</b><span id="track-by">slow piano, long rain</span></div>
+        <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <button class="btn small" id="juke-play">Play</button>
+        <button class="btn small" id="juke-next">Next disc</button>
+      </div>
+    </section>
+
+    <section id="projects" data-name="Projects" class="col">
+      <h2 class="sign" data-scramble>Projects</h2>
+      <div class="projects"><!--%projects%--></div>
+      <p class="more"><a class="btn" href="https://github.com/%%github%%?tab=repositories" target="_blank" rel="noopener">All repositories on GitHub</a></p>
+    </section>
+
+    <section id="skills" data-name="Skills" class="col">
+      <h2 class="sign" data-scramble>Skills</h2>
+      <div class="panel inv">
+        <div class="craft">
+          <div><h3>Crafting</h3><div class="grid3" id="craft-grid"></div></div>
+          <div class="arrow" aria-hidden="true"></div>
+          <button class="slot out" id="craft-out" aria-label="Crafting result"></button>
+          <div class="recipe-help"><p id="craft-msg" aria-live="polite">Combine skills to craft one of my projects. Click an item or drag it in.</p><div class="row"><button class="btn small" id="recipe-book">Show me a recipe</button><button class="btn small" id="craft-clear">Clear</button></div></div>
+        </div>
+        <h3>Chest <span class="muted" id="slot-name">27 items</span></h3>
+        <div class="chest" id="chest"><!--%slots%--></div>
+        <ul class="sr"><!--%skillnames%--></ul>
+      </div>
+    </section>
+
+    <section id="activity" data-name="Activity" class="col">
+      <h2 class="sign" data-scramble>GitHub activity</h2>
+      <div class="panel">
+        <div class="contrib-head"><p><b id="contrib-total">…</b> contributions in the last year</p>
+          <div class="seg" role="group" aria-label="Block style"><button class="btn small" data-skin="ores" aria-pressed="true">Ores</button><button class="btn small" data-skin="mobs" aria-pressed="false">Mobs</button></div></div>
+        <div class="contrib-scroll" tabindex="0" aria-label="Contribution calendar"><div id="contrib-months" aria-hidden="true"></div><canvas id="contrib" role="img" aria-label="A year of GitHub contributions drawn as ore blocks"></canvas></div>
+        <div class="contrib-foot"><p id="contrib-msg">Hover a block to inspect it, click to mine it.</p><div class="legend" id="legend" aria-hidden="true"></div></div>
+      </div>
+    </section>
+
+    <section id="journey" data-name="Journey" class="col">
+      <h2 class="sign" data-scramble>Journey</h2>
+      <ol class="panel quests"><!--%quests%--></ol>
+      <h2 class="sign" data-scramble>Advancements</h2>
+      <ul class="advs"><!--%advancements%--></ul>
+    </section>
+
+    <section id="doodle" data-name="Doodle" class="col">
+      <h2 class="sign" data-scramble>Leave a mark</h2>
+      <div class="panel pad">
+        <div class="pad-top"><div class="seg" role="group" aria-label="Surface"><button class="btn small" data-surface="snow" aria-pressed="true">Snow</button><button class="btn small" data-surface="map" aria-pressed="false">Map</button></div>
+          <div class="dyes" id="dyes" role="group" aria-label="Dye colour"></div>
+          <div class="row tools"><button class="btn small" id="d-undo">Undo</button><button class="btn small" id="d-clear">Clear</button><button class="btn small green" id="d-hang">Hang it up</button></div></div>
+        <div class="pad-area"><canvas id="pad" role="img" aria-label="Drawing area. Draw with mouse, finger or stylus."></canvas><p id="pad-hint">Write something in the snow</p></div>
+        <div class="wall" id="wall"></div>
+      </div>
+    </section>
+
+    <section id="contact" data-name="Contact" class="col">
+      <h2 class="sign" data-scramble>Say hi</h2>
+      <form class="book" id="book">
+        <div class="page">
+          <label for="msg">Dear Ayushman,</label>
+          <textarea id="msg" rows="6" maxlength="800" placeholder="I saw your village and…"></textarea>
+        </div>
+        <div class="page">
+          <label for="from">Signed</label>
+          <input id="from" type="text" autocomplete="name" placeholder="Your name">
+          <p>Signing opens your email app with the letter filled in. Or write directly:</p>
+          <button type="button" class="mail" id="copy-mail" data-mail="%%email%%">%%email%%</button>
+          <button class="btn green" type="submit">Sign and send</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer id="meadow">
+    <canvas id="grass" aria-hidden="true"></canvas>
+    <div class="col foot">
+      <p class="foot-big">You dug straight down and came out the other side.</p>
+      <div class="row"><a class="btn" href="#hero">Climb back up</a><a class="btn" href="%%resume%%" target="_blank">Résumé</a><a class="btn" href="mailto:%%email%%">Email me</a></div>
+      <p class="fine">Built by Ayushman Bhatnagar. Every texture, creature, sound and song here is drawn or synthesised in code.<br>A fan tribute. Not an official Minecraft product; not approved by or associated with Mojang or Microsoft.</p>
+    </div>
+  </footer>
+
+  <div id="hud">
+    <p id="item-name" aria-hidden="true"></p>
+    <div class="xp" aria-hidden="true"><i></i><b id="level">0</b></div>
+    <div id="hotbar" role="toolbar" aria-label="Hotbar"></div>
+  </div>
+  <div id="chat" hidden><ol id="chat-log" aria-live="polite"></ol><div id="chat-sug"></div><input id="chat-in" type="text" aria-label="Command" autocomplete="off" spellcheck="false" maxlength="80"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="tip" role="tooltip" hidden></div>
+  <pre id="f3" hidden></pre>
+  <dialog id="cert"><img alt=""><div class="row"><b></b><button class="btn small" id="cert-close">Close</button></div></dialog>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
