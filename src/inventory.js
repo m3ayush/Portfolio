@@ -1,0 +1,29 @@
+import { skills, projects } from './content.js';
+import { iconEl, paintIcon } from './items.js';
+import { sfx } from './audio.js';
+import { $, $$, el, fx, advance, scramble } from './util.js';
+export function initInventory() {
+  const info = Object.fromEntries(skills.map(([id, name, kind, ench]) => [id, { id, name, kind, ench }])), grid = Array(9).fill(null), chest = $('#chest'), cg = $('#craft-grid'), out = $('#craft-out'), msg = $('#craft-msg'), tip = $('#tip'); let result = null, hint = -1; const made = new Set();
+  $$('[data-skill]').forEach((s) => paintIcon($('canvas', s), s.dataset.skill));
+  const cells = grid.map((_, i) => { const b = el('button', { className: 'slot' }); b.dataset.i = i; b.setAttribute('aria-label', 'Empty crafting slot'); cg.append(b); b.addEventListener('click', () => { if (grid[i] && !suppress) { grid[i] = null; sfx('slot'); draw(); } }); return b; });
+  function match() { const have = [...new Set(grid.filter(Boolean))].sort().join(); return have && projects.find((p) => [...p.recipe].sort().join() === have); }
+  function draw() {
+    cells.forEach((c, i) => { c.textContent = ''; const s = info[grid[i]]; c.classList.toggle('ench', !!s?.ench); c.setAttribute('aria-label', s ? 'Remove ' + s.name : 'Empty crafting slot'); if (s) c.append(iconEl(s.id)); });
+    const m = match(); if (m !== result) { result = m; out.textContent = ''; out.classList.toggle('ready', !!m); out.setAttribute('aria-label', m ? 'Take ' + m.title : 'Crafting result, empty'); if (m) { out.append(el('img', { src: '/img/' + m.img, alt: '' })); msg.textContent = `${m.title}! Take it from the output slot.`; sfx('level'); const r = out.getBoundingClientRect(); fx(r.left + 40, r.top + 40, ['#80ff20', '#ffff55', '#fff'], 26, { up: 300, spread: 220 }); made.add(m.id); advance('craft', 'Benchmaking', 'tile:crafting_top'); if (made.size === projects.length) advance('allcraft', 'Crafted every project', 'genai'); } }
+    if (!m) { const have = [...new Set(grid.filter(Boolean))]; const near = have.length && projects.map((p) => [p, p.recipe.filter((r) => !have.includes(r)).length, have.every((h) => p.recipe.includes(h))]).filter((x) => x[2]).sort((a, b) => a[1] - b[1])[0]; msg.textContent = !have.length ? 'Combine skills to craft one of my projects. Click an item or drag it in.' : near ? `Getting somewhere. ${near[1]} more ${near[1] === 1 ? 'item' : 'items'} makes something.` : 'That doesn’t craft anything yet. Try a different mix.'; }
+  }
+  function add(id, i = grid.indexOf(null)) { if (i < 0) { sfx('clang'); msg.textContent = 'The grid is full. Clear it or click an item to remove it.'; return; } grid[i] = id; sfx('slot'); draw(); }
+  function fill(p) { grid.fill(null); result = null; draw(); p.recipe.forEach((r, i) => setTimeout(() => add(r, i), 170 * (i + 1))); }
+  let drag = null, suppress = false;
+  const start = (e, id, from) => { if (e.button) return; drag = { id, from, x: e.clientX, y: e.clientY, el: null, touch: e.pointerType === 'touch' }; };
+  chest.addEventListener('pointerdown', (e) => { const s = e.target.closest('[data-skill]'); if (s) start(e, s.dataset.skill, null); }); cg.addEventListener('pointerdown', (e) => { const s = e.target.closest('.slot'); if (s && grid[s.dataset.i]) start(e, grid[s.dataset.i], +s.dataset.i); });
+  addEventListener('pointermove', (e) => { if (!drag || drag.touch) return; if (!drag.el && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 7) { drag.el = iconEl(drag.id); drag.el.className = 'dragging'; document.body.append(drag.el); tip.hidden = true; sfx('slot'); if (drag.from != null) { grid[drag.from] = null; draw(); } } if (drag.el) { drag.el.style.left = e.clientX + 'px'; drag.el.style.top = e.clientY + 'px'; } });
+  addEventListener('pointerup', (e) => { if (drag?.el) { drag.el.remove(); suppress = true; setTimeout(() => (suppress = false)); const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('#craft-grid .slot'); if (t) add(drag.id, +t.dataset.i); } drag = null; }); addEventListener('pointercancel', () => { drag?.el?.remove(); drag = null; });
+  chest.addEventListener('click', (e) => { const s = e.target.closest('[data-skill]'); if (s && !suppress) add(s.dataset.skill); });
+  const show = (id) => { $('#slot-name').textContent = id ? `${info[id].name} · ${info[id].kind}` : '27 items'; };
+  const over = (e) => { const s = e.target.closest?.('.slot'), id = s && (s.dataset.skill || grid[s.dataset.i]); if (!id || drag?.el) { tip.hidden = true; return; } const n = info[id]; if (tip.dataset.id !== id || tip.hidden) { tip.textContent = ''; tip.append(el('b', { textContent: n.name, className: n.ench ? 'e' : '' }), el('span', { textContent: n.kind + (n.ench ? ' · Enchanted' : '') })); tip.dataset.id = id; tip.hidden = false; sfx('hover', 40); show(id); } tip.style.left = Math.min(e.clientX + 18, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = e.clientY - 44 + 'px'; };
+  $('.inv').addEventListener('pointermove', (e) => e.pointerType === 'mouse' && over(e)); $('.inv').addEventListener('pointerleave', () => { tip.hidden = true; show(null); }); chest.addEventListener('focusin', (e) => e.target.dataset.skill && show(e.target.dataset.skill));
+  out.addEventListener('click', () => { if (!result) return; const id = result.id, t = $('#p-' + id); grid.fill(null); result = null; draw(); t.scrollIntoView({ block: 'center' }); t.classList.add('lit'); scramble($('h3', t)); sfx('pop'); setTimeout(() => t.classList.remove('lit'), 2600); });
+  $('#craft-clear').addEventListener('click', () => { grid.fill(null); draw(); }); $('#recipe-book').addEventListener('click', () => { sfx('page'); fill(projects[++hint % projects.length]); });
+  $$('[data-recipe]').forEach((b) => b.addEventListener('click', () => { $('#skills').scrollIntoView(); sfx('page'); setTimeout(() => fill(projects.find((p) => p.id === b.dataset.recipe)), 600); }));
+}
