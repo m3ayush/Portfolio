@@ -28,8 +28,8 @@ export const parts = {
       <header><h3>${e(q.title)}</h3><span class="muted">${e(q.when)}</span></header>
       <p class="place">${e(q.place)}, ${e(q.where)}</p>${q.points.map((p) => `<p>${e(p)}</p>`).join('')}</div></li>`).join(''),
   advancements: advancements.map((a) => {
-    const inner = `<span class="adv-icon${a.rare ? ' rare' : ''}"><i data-tile="${a.block}"></i></span><span class="adv-text"><b>${e(a.title)}</b><span>${e(a.sub)}</span><small>${e(a.when)}${a.img ? ' · view certificate' : ''}</small></span>`;
-    return `<li>${a.img ? `<button class="adv" data-cert="/cert/${a.img}" data-title="${e(a.sub)}">${inner}</button>` : `<div class="adv">${inner}</div>`}</li>`;
+    const inner = `<span class="feat-icon${a.rare ? ' rare' : ''}"><i data-tile="${a.block}"></i></span><span class="feat-text"><b>${e(a.title)}</b><span>${e(a.sub)}</span><small>${e(a.when)}${a.img ? ' · view certificate' : ''}</small></span>`;
+    return `<li>${a.img ? `<button class="feat" data-cert="/cert/${a.img}" data-title="${e(a.sub)}">${inner}</button>` : `<div class="feat">${inner}</div>`}</li>`;
   }).join(''),
 };
 export const fill = (html) => html.replace(/<!--%(\w+)%-->|%%(\w+)%%/g, (_, a, b) => { const k = a || b; if (!(k in parts)) throw new Error('Unknown template part: ' + k); return parts[k]; });

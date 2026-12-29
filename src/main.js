@@ -58,8 +58,8 @@ const onScroll = () => { ticking = false; const max = root.scrollHeight - innerH
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true }); onScroll();
 
 // ---------- sounds for ordinary clicks, links and typing
-document.addEventListener('pointerover', (e) => { const b = e.pointerType === 'mouse' && e.target.closest?.('.btn, #index a, .adv[data-cert]'); if (b && !b.contains(e.relatedTarget)) sfx('hover', 40); });
-document.addEventListener('click', (e) => { if (e.target.closest('.btn, #index a, .adv, .dyes button')) sfx('click'); });
+document.addEventListener('pointerover', (e) => { const b = e.pointerType === 'mouse' && e.target.closest?.('.btn, #index a, .feat[data-cert]'); if (b && !b.contains(e.relatedTarget)) sfx('hover', 40); });
+document.addEventListener('click', (e) => { if (e.target.closest('.btn, #index a, .feat, .dyes button')) sfx('click'); });
 const NOTES = 'zxcvbnmasdfghjklqweryuiop';
 addEventListener('keydown', (e) => {
   const typing = e.target.matches?.('input, textarea'); if (typing) { if (e.target.id !== 'chat-in' || e.key.length === 1) sfx('key'); if (e.key === 'Escape') closeChat(); return; }
