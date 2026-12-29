@@ -1,0 +1,18 @@
+{
+  "name": "ayushman-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "simple-icons": "^16.42.0",
+    "vite": "^8.4.6"
+  }
+}
